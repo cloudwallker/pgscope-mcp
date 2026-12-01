@@ -188,3 +188,5 @@ docs/            架构、实现约定和面试讲解
 - **停止演示**：退出 Agent/Inspector，再执行 `docker compose down`，保留数据卷供下次使用。
 
 项目采用 [MIT 许可证](LICENSE)。
+
+Plan summaries expose per-node shared hit/read blocks, temporary blocks read/written, and rows removed by filters and join filters when PostgreSQL reports them. Missing counters are null. 执行计划摘要逐节点保留共享缓冲命中与读取、临时块读写、过滤器移除行数。零值和未测量值分别表示为 0 和 null。
