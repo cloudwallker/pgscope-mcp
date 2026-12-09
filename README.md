@@ -188,3 +188,11 @@ docs/            架构、实现约定和面试讲解
 - **停止演示**：退出 Agent/Inspector，再执行 `docker compose down`，保留数据卷供下次使用。
 
 项目采用 [MIT 许可证](LICENSE)。
+
+离线比较每个实验前后的执行时间中位数，只为结果等价且耗时为正的对照计算加速比。
+
+Compare saved before/after median execution times per experiment. Speedups are reported only for equivalent results and positive timings.
+
+```sh
+python scripts/benchmark_deltas.py artifacts/benchmark/benchmark.json
+```
