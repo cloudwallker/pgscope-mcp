@@ -204,3 +204,5 @@ The Cartesian join check follows nested parentheses around AND conditions, colum
 `HASH_MULTI_BATCH` flags executed Hash nodes with more than one batch. Evidence includes the node path, observed and original batch counts and peak memory in KiB when available. Check temporary block I/O separately.
 
 `HASH_MULTI_BATCH` 标记实际执行且使用多个批次的 Hash 节点。证据包括节点路径、实际与原始批次数和可用的峰值内存数据。临时块读写量需结合执行计划另行核对。
+
+Plan summaries expose per-node shared hit/read blocks, temporary blocks read/written, and rows removed by filters and join filters when PostgreSQL reports them. Missing counters are null. 执行计划摘要逐节点保留共享缓冲命中与读取、临时块读写、过滤器移除行数。零值和未测量值分别表示为 0 和 null。
