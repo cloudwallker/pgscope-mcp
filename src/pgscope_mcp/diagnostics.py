@@ -43,6 +43,9 @@ def summarize_plan(plan: list[dict]) -> dict:
         "Filter": "filter",
         "Index Cond": "index_cond",
         "Join Filter": "join_filter",
+        "Hash Batches": "hash_batches",
+        "Original Hash Batches": "original_hash_batches",
+        "Peak Memory Usage": "peak_memory_kb",
         "Sort Method": "sort_method",
         "Sort Space Type": "sort_space_type",
         "Sort Space Used": "sort_space_used_kb",
@@ -388,9 +391,28 @@ def diagnose_query(validated: ValidatedSQL, plan: list[dict], tables: list[dict]
                 )
             )
 
+        executed = type(loops) in (int, float) and loops > 0
+        batches = node.get("Hash Batches")
+        if node.get("Node Type") == "Hash" and executed and type(batches) is int and batches > 1:
+            findings.append(
+                _finding(
+                    "HASH_MULTI_BATCH",
+                    "warning",
+                    "哈希表构建使用了多个批次。",
+                    {
+                        "node_path": path,
+                        "hash_batches": batches,
+                        "original_hash_batches": node.get("Original Hash Batches"),
+                        "peak_memory_kb": node.get("Peak Memory Usage"),
+                        "actual_loops": loops,
+                    },
+                    "对比计划与实测行数，检查连接输入规模、内存预算与临时块读写。",
+                )
+            )
+
         if (
             "Sort" in (node.get("Node Type") or "")
-            and node.get("Actual Loops", 0) > 0
+            and executed
             and node.get("Sort Space Type") == "Disk"
             and node.get("Sort Method") is not None
         ):

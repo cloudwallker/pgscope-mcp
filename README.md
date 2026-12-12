@@ -200,3 +200,7 @@ python scripts/benchmark_deltas.py artifacts/benchmark/benchmark.json
 The Cartesian join check follows nested parentheses around AND conditions, column references and ON TRUE. An equality inside an OR branch alone cannot prove that two tables are connected.
 
 笛卡尔积检查可识别 AND 条件、列引用和 ON TRUE 外层的多重括号。只在 OR 的某个分支出现连接等式时，仍会提示风险。
+
+`HASH_MULTI_BATCH` flags executed Hash nodes with more than one batch. Evidence includes the node path, observed and original batch counts and peak memory in KiB when available. Check temporary block I/O separately.
+
+`HASH_MULTI_BATCH` 标记实际执行且使用多个批次的 Hash 节点。证据包括节点路径、实际与原始批次数和可用的峰值内存数据。临时块读写量需结合执行计划另行核对。
