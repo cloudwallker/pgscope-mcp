@@ -189,4 +189,20 @@ docs/            架构、实现约定和面试讲解
 
 项目采用 [MIT 许可证](LICENSE)。
 
+离线比较每个实验前后的执行时间中位数，只为结果等价且耗时为正的对照计算加速比。
+
+Compare saved before/after median execution times per experiment. Speedups are reported only for equivalent results and positive timings.
+
+```sh
+python scripts/benchmark_deltas.py artifacts/benchmark/benchmark.json
+```
+
+The Cartesian join check follows nested parentheses around AND conditions, column references and ON TRUE. An equality inside an OR branch alone cannot prove that two tables are connected.
+
+笛卡尔积检查可识别 AND 条件、列引用和 ON TRUE 外层的多重括号。只在 OR 的某个分支出现连接等式时，仍会提示风险。
+
+`HASH_MULTI_BATCH` flags executed Hash nodes with more than one batch. Evidence includes the node path, observed and original batch counts and peak memory in KiB when available. Check temporary block I/O separately.
+
+`HASH_MULTI_BATCH` 标记实际执行且使用多个批次的 Hash 节点。证据包括节点路径、实际与原始批次数和可用的峰值内存数据。临时块读写量需结合执行计划另行核对。
+
 Plan summaries expose per-node shared hit/read blocks, temporary blocks read/written, and rows removed by filters and join filters when PostgreSQL reports them. Missing counters are null. 执行计划摘要逐节点保留共享缓冲命中与读取、临时块读写、过滤器移除行数。零值和未测量值分别表示为 0 和 null。

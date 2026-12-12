@@ -49,6 +49,9 @@ def summarize_plan(plan: list[dict]) -> dict:
         "Temp Written Blocks": "temp_written_blocks",
         "Index Cond": "index_cond",
         "Join Filter": "join_filter",
+        "Hash Batches": "hash_batches",
+        "Original Hash Batches": "original_hash_batches",
+        "Peak Memory Usage": "peak_memory_kb",
         "Sort Method": "sort_method",
         "Sort Space Type": "sort_space_type",
         "Sort Space Used": "sort_space_used_kb",
@@ -222,6 +225,7 @@ def _where_connects(where: exp.Where | None, prior: set[str], target: str) -> bo
         return False
 
     def conjuncts(expression: exp.Expression) -> Iterator[exp.Expression]:
+        expression = expression.unnest()
         if isinstance(expression, exp.And):
             yield from conjuncts(expression.this)
             yield from conjuncts(expression.expression)
@@ -229,12 +233,11 @@ def _where_connects(where: exp.Where | None, prior: set[str], target: str) -> bo
             yield expression
 
     for predicate in conjuncts(where.this):
-        if (
-            isinstance(predicate, exp.EQ)
-            and isinstance(predicate.this, exp.Column)
-            and isinstance(predicate.expression, exp.Column)
-        ):
-            left, right = predicate.this.table, predicate.expression.table
+        if not isinstance(predicate, exp.EQ):
+            continue
+        lhs, rhs = predicate.this.unnest(), predicate.expression.unnest()
+        if isinstance(lhs, exp.Column) and isinstance(rhs, exp.Column):
+            left, right = lhs.table, rhs.table
             if left == target and right in prior or right == target and left in prior:
                 return True
     return False
@@ -242,6 +245,8 @@ def _where_connects(where: exp.Where | None, prior: set[str], target: str) -> bo
 
 def _unconditional_join(join: exp.Join) -> bool:
     condition = join.args.get("on")
+    if condition is not None:
+        condition = condition.unnest()
     return (
         (join.args.get("kind") or "").upper() == "CROSS"
         or condition is None
@@ -392,9 +397,28 @@ def diagnose_query(validated: ValidatedSQL, plan: list[dict], tables: list[dict]
                 )
             )
 
+        executed = type(loops) in (int, float) and loops > 0
+        batches = node.get("Hash Batches")
+        if node.get("Node Type") == "Hash" and executed and type(batches) is int and batches > 1:
+            findings.append(
+                _finding(
+                    "HASH_MULTI_BATCH",
+                    "warning",
+                    "哈希表构建使用了多个批次。",
+                    {
+                        "node_path": path,
+                        "hash_batches": batches,
+                        "original_hash_batches": node.get("Original Hash Batches"),
+                        "peak_memory_kb": node.get("Peak Memory Usage"),
+                        "actual_loops": loops,
+                    },
+                    "对比计划与实测行数，检查连接输入规模、内存预算与临时块读写。",
+                )
+            )
+
         if (
             "Sort" in (node.get("Node Type") or "")
-            and node.get("Actual Loops", 0) > 0
+            and executed
             and node.get("Sort Space Type") == "Disk"
             and node.get("Sort Method") is not None
         ):
