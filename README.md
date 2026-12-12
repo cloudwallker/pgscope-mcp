@@ -206,3 +206,7 @@ The Cartesian join check follows nested parentheses around AND conditions, colum
 `HASH_MULTI_BATCH` 标记实际执行且使用多个批次的 Hash 节点。证据包括节点路径、实际与原始批次数和可用的峰值内存数据。临时块读写量需结合执行计划另行核对。
 
 Plan summaries expose per-node shared hit/read blocks, temporary blocks read/written, and rows removed by filters and join filters when PostgreSQL reports them. Missing counters are null. 执行计划摘要逐节点保留共享缓冲命中与读取、临时块读写、过滤器移除行数。零值和未测量值分别表示为 0 和 null。
+
+Plan summaries show `workers_planned` and `workers_launched` per node. A zero means no worker launched. A null means the plan omitted the metric. The in-memory traversal also accepts deeply nested plans without depending on Python recursion depth.
+
+计划摘要按节点提供 `workers_planned` 和 `workers_launched`，可比较计划与实际启动的并行工作进程数。0 表示没有启动，null 表示缺少数据。已解析的深层计划采用迭代遍历。

@@ -11,11 +11,17 @@ from pgscope_mcp.models import TableRef, ValidatedSQL
 def _plan_nodes(plan: list[dict]) -> Iterator[tuple[str, dict]]:
     """Walk each JSON plan once, preserving the path to its source node."""
 
-    def visit(node: dict, path: str) -> Iterator[tuple[str, dict]]:
-        yield path, node
-        for offset, child in enumerate(node.get("Plans") or []):
-            if isinstance(child, dict):
-                yield from visit(child, f"{path}.Plans[{offset}]")
+    def visit(root: dict, prefix: str) -> Iterator[tuple[str, dict]]:
+        stack = [(prefix, root)]
+        while stack:
+            path, node = stack.pop()
+            yield path, node
+            children = node.get("Plans")
+            if isinstance(children, list):
+                for offset in range(len(children) - 1, -1, -1):
+                    child = children[offset]
+                    if isinstance(child, dict):
+                        stack.append((f"{path}.Plans[{offset}]", child))
 
     for offset, entry in enumerate(plan):
         if not isinstance(entry, dict):
@@ -36,6 +42,8 @@ def summarize_plan(plan: list[dict]) -> dict:
         "Startup Cost": "startup_cost",
         "Total Cost": "total_cost",
         "Plan Rows": "plan_rows",
+        "Workers Planned": "workers_planned",
+        "Workers Launched": "workers_launched",
         "Actual Rows": "actual_rows",
         "Actual Loops": "actual_loops",
         "Actual Startup Time": "actual_startup_time_ms",
