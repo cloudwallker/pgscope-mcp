@@ -216,6 +216,7 @@ def _where_connects(where: exp.Where | None, prior: set[str], target: str) -> bo
         return False
 
     def conjuncts(expression: exp.Expression) -> Iterator[exp.Expression]:
+        expression = expression.unnest()
         if isinstance(expression, exp.And):
             yield from conjuncts(expression.this)
             yield from conjuncts(expression.expression)
@@ -223,12 +224,11 @@ def _where_connects(where: exp.Where | None, prior: set[str], target: str) -> bo
             yield expression
 
     for predicate in conjuncts(where.this):
-        if (
-            isinstance(predicate, exp.EQ)
-            and isinstance(predicate.this, exp.Column)
-            and isinstance(predicate.expression, exp.Column)
-        ):
-            left, right = predicate.this.table, predicate.expression.table
+        if not isinstance(predicate, exp.EQ):
+            continue
+        lhs, rhs = predicate.this.unnest(), predicate.expression.unnest()
+        if isinstance(lhs, exp.Column) and isinstance(rhs, exp.Column):
+            left, right = lhs.table, rhs.table
             if left == target and right in prior or right == target and left in prior:
                 return True
     return False
@@ -236,6 +236,8 @@ def _where_connects(where: exp.Where | None, prior: set[str], target: str) -> bo
 
 def _unconditional_join(join: exp.Join) -> bool:
     condition = join.args.get("on")
+    if condition is not None:
+        condition = condition.unnest()
     return (
         (join.args.get("kind") or "").upper() == "CROSS"
         or condition is None

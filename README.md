@@ -196,3 +196,7 @@ Compare saved before/after median execution times per experiment. Speedups are r
 ```sh
 python scripts/benchmark_deltas.py artifacts/benchmark/benchmark.json
 ```
+
+The Cartesian join check follows nested parentheses around AND conditions, column references and ON TRUE. An equality inside an OR branch alone cannot prove that two tables are connected.
+
+笛卡尔积检查可识别 AND 条件、列引用和 ON TRUE 外层的多重括号。只在 OR 的某个分支出现连接等式时，仍会提示风险。
