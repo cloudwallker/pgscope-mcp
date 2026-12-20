@@ -210,3 +210,7 @@ Plan summaries expose per-node shared hit/read blocks, temporary blocks read/wri
 Plan summaries show `workers_planned` and `workers_launched` per node. A zero means no worker launched. A null means the plan omitted the metric. The in-memory traversal also accepts deeply nested plans without depending on Python recursion depth.
 
 计划摘要按节点提供 `workers_planned` 和 `workers_launched`，可比较计划与实际启动的并行工作进程数。0 表示没有启动，null 表示缺少数据。已解析的深层计划采用迭代遍历。
+
+Set `--max-slowdown-pct 10` on `scripts/benchmark_deltas.py` to check for a slowdown greater than 10% before display rounding. Each experiment receives a status. Any slowdown over budget, result mismatch or zero timing returns exit 1 after reporting. Invalid data or an empty suite returns 2 in this mode.
+
+给 `scripts/benchmark_deltas.py` 加 `--max-slowdown-pct 10` 可在显示值四舍五入前检查是否变慢超过 10%。每项实验都标注状态，发现超标、结果不一致或零耗时时输出报告后返回 1。此模式下输入无效或实验列表为空时返回 2。

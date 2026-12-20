@@ -43,3 +43,4 @@ artifacts/ci-*
 !/tests/test_validation.py
 !/tests/test_join_diagnostics.py
 !/tests/test_hash_diagnostics.py
+!/tests/test_benchmark_deltas.py

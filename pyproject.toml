@@ -36,6 +36,7 @@ include = [
   "/src",
   "/scripts/__init__.py",
   "/scripts/benchmark.py",
+  "/scripts/benchmark_deltas.py",
   "/scripts/smoke_mcp.py",
   "/demo/README.md",
   "/demo/init.sql",
